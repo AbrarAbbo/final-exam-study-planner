@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خطة مذاكرة أبرار</title>
+<style>
+:root{--bg:#f4f8f5;--card:#fff;--ink:#26352e;--muted:#718078;--green:#477b65;--line:#e3ebe5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}main{max-width:850px;margin:auto;padding:18px}header,.panel,.day{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px}header{background:linear-gradient(130deg,#e6f2ea,#eaf1fb)}h1{margin:0 0 5px;font-size:28px}.muted,small{color:var(--muted)}.stats{display:flex;gap:20px;flex-wrap:wrap;margin:16px 0}.stats b{font-size:23px;display:block}.bar{height:10px;background:#e7eee9;border-radius:30px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);width:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:white;color:var(--ink)}button{cursor:pointer}.primary{background:var(--green);color:white}.day{padding:0;overflow:hidden}.day h2{font-size:16px;margin:0;padding:14px;background:#f9fbf9}.task{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-top:1px solid #edf1ee}.task input{width:19px;height:19px;accent-color:var(--green);margin-top:2px}.task label{flex:1;line-height:1.5}.task.done label{text-decoration:line-through;color:#93a098}.tag{font-size:11px;background:#edf4ef;border-radius:20px;padding:4px 8px;white-space:nowrap}.exam h2{background:#fff0ed}.timer{font-size:35px;font-weight:700;font-variant-numeric:tabular-nums}.note{font-size:13px;line-height:1.7;color:var(--muted)}@media(max-width:500px){main{padding:11px}.stats{gap:14px}}
+</style><main>
+<header><h1>خطة مذاكرتك النهائية 🌿</h1><div class="muted">18 ديسمبر 2026 – 13 يناير 2027 · Alexandria</div><div class="stats"><div><b id="done">0</b><small>منجز</small></div><div><b id="total">0</b><small>إجمالي المهام</small></div><div><b id="pct">0%</b><small>الإنجاز</small></div></div><div class="bar"><i id="fill"></i></div></header>
+<section class="panel"><b>مؤقت بومودورو</b><div class="timer" id="clock">25:00</div><div class="toolbar"><button class="primary" onclick="start()">ابدئي</button><button onclick="pause()">إيقاف</button><button onclick="reset()">إعادة</button><button onclick="rest()">راحة 5 دقائق</button></div><div class="note" id="status">25 دقيقة تركيز ثم 5 دقائق راحة. بعد كل جلستين خدي راحة 15–20 دقيقة.</div></section>
+<div class="toolbar"><select id="filter" onchange="render()"><option value="all">كل المواد</option><option>STO</option><option>Big Data</option><option>Social</option><option>Simio</option><option>Distributed</option><option>مشروع التخرج</option></select><button onclick="document.querySelectorAll('.tasks').forEach(x=>x.hidden=false)">فتح الأيام</button><button onclick="document.querySelectorAll('.tasks').forEach(x=>x.hidden=true)">طي الأيام</button></div>
+<div id="schedule"></div><p class="note">التقدم يُحفظ تلقائياً في نفس المتصفح والجهاز. كل محاضرة = جلستان مبدئياً، وكل سكشن = جلسة، ويمكن تعديل الجهد حسب صعوبة المحتوى. الأحد 20 والاثنين 21 ديسمبر مخصصان أساساً لمشروع التخرج بسبب موعد التسليم.</p>
+</main>
+<script>
+const plan={
+"2026-12-18":[["STO","المحاضرة 1","محاضرة"],["STO","السكشن 1 (بداية)","سكشن"]],
+"2026-12-19":[["STO","المحاضرة 2","محاضرة"],["STO","السكشن 2","سكشن"],["Big Data","المحاضرة 1","محاضرة"],["STO","مراجعة واسترجاع","مراجعة"]],
+"2026-12-20":[["مشروع التخرج","إنهاء الجزء العملي والتحقق من النتائج","مشروع"],["مشروع التخرج","تجهيز التقرير والرسومات/الجداول","مشروع"],["STO","مراجعة خفيفة 25 دقيقة","مراجعة"]],
+"2026-12-21":[["مشروع التخرج","مراجعة نهائية وتسليم المشروع","مشروع"],["مشروع التخرج","التأكد من الملفات والرابط والتسليم","مشروع"],["STO","استرجاع القوانين 25 دقيقة","مراجعة"]],
+"2026-12-22":[["STO","المحاضرة 3","محاضرة"],["STO","السكشن 3","سكشن"],["Big Data","المحاضرة 2","محاضرة"],["Big Data","السكشن 1","سكشن"]],
+"2026-12-23":[["STO","المحاضرة 4","محاضرة"],["STO","السكشن 4","سكشن"],["Big Data","المحاضرة 3","محاضرة"],["Big Data","السكشن 2","سكشن"]],
+"2026-12-24":[["STO","المحاضرة 5","محاضرة"],["STO","السكشن 5","سكشن"],["Big Data","المحاضرة 4","محاضرة"],["STO","حل مسائل متنوعة","تطبيق"]],
+"2026-12-25":[["STO","المحاضرة 6","محاضرة"],["STO","السكشن 6","سكشن"],["Big Data","المحاضرة 5","محاضرة"],["Big Data","السكشن 3","سكشن"]],
+"2026-12-26":[["STO","المحاضرة 7–8 حسب الصعوبة","محاضرة"],["STO","السكشن 7","سكشن"],["Big Data","المحاضرة 6","محاضرة"],["STO","مراجعة نقاط الضعف","مراجعة"]],
+"2026-12-27":[["STO","استكمال المحاضرات والسكاشن المتبقية ذات الأولوية","مراجعة"],["STO","نموذج امتحان وحل بوقت","تطبيق"],["Big Data","مراجعة المحاضرات 1–6","مراجعة"]],
+"2026-12-28":[["STO","امتحان Stochastic Processes","امتحان"],["Big Data","مراجعة خفيفة بعد الامتحان","مراجعة"]],
+"2026-12-29":[["Big Data","امتحان Big Data","امتحان"]],
+"2026-12-30":[["Social","المحاضرات 1–3","محاضرة"],["Social","السكاشن 1–2","سكشن"],["Social","تلخيص المصطلحات","مراجعة"]],
+"2026-12-31":[["Social","المحاضرات 4–6","محاضرة"],["Social","السكاشن 3–5","سكشن"],["Social","أسئلة نظرية","تطبيق"]],
+"2027-01-01":[["Social","المحاضرات 7–8","محاضرة"],["Social","السكاشن 6–7","سكشن"],["Social","مراجعة شاملة","مراجعة"]],
+"2027-01-02":[["Social","امتحان Social Network","امتحان"]],
+"2027-01-03":[["Simio","المحاضرتان 1–2","محاضرة"],["Simio","السكشن 1","سكشن"],["Distributed","المحاضرة 1","محاضرة"]],
+"2027-01-04":[["Simio","المحاضرتان 3–4","محاضرة"],["Simio","السكشن 2","سكشن"],["Distributed","السكشن 1","سكشن"]],
+"2027-01-05":[["Simio","المحاضرتان 5–6","محاضرة"],["Simio","السكشن 3","سكشن"],["Distributed","المحاضرة 2","محاضرة"]],
+"2027-01-06":[["Simio","المحاضرتان 7–8","محاضرة"],["Simio","السكشن 4","سكشن"],["Distributed","السكشن 2","سكشن"]],
+"2027-01-07":[["Simio","المحاضرتان 9–10","محاضرة"],["Simio","السكشن 5","سكشن"],["Distributed","المحاضرة 3","محاضرة"]],
+"2027-01-08":[["Simio","المحاضرتان 11–12","محاضرة"],["Simio","السكشن 6","سكشن"],["Simio","مراجعة تطبيقية وحل","تطبيق"]],
+"2027-01-09":[["Simio","امتحان Simulations","امتحان"]],
+"2027-01-10":[["Distributed","المحاضرتان 4–5","محاضرة"],["Distributed","السكاشن 3–4","سكشن"]],
+"2027-01-11":[["Distributed","المحاضرتان 6–7","محاضرة"],["Distributed","السكاشن 5–6","سكشن"]],
+"2027-01-12":[["Distributed","المحاضرتان 8–9","محاضرة"],["Distributed","السكاشن 7–8","سكشن"],["Distributed","مراجعة وحل مسائل","مراجعة"]],
+"2027-01-13":[["Distributed","امتحان Distributed Processing","امتحان"]]
+};
+const key='abrar_exam_plan_v2';let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const names=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const tasks=Object.entries(plan).flatMap(([d,arr])=>arr.map((t,i)=>({id:d+'_'+i,date:d,subject:t[0],title:t[1],type:t[2]})));
+function render(){let f=document.getElementById('filter').value,root=document.getElementById('schedule');root.innerHTML='';let done=tasks.filter(t=>saved[t.id]).length,p=Math.round(done/tasks.length*100);document.getElementById('done').textContent=done;document.getElementById('total').textContent=tasks.length;document.getElementById('pct').textContent=p+'%';document.getElementById('fill').style.width=p+'%';Object.keys(plan).forEach(d=>{let a=tasks.filter(t=>t.date===d&&(f==='all'||t.subject===f));if(!a.length)return;let dt=new Date(d+'T12:00:00'),day=names[dt.getDay()],box=document.createElement('section');box.className='day'+(a.some(t=>t.type==='امتحان')?' exam':'');let h=document.createElement('h2');h.textContent=day+' · '+dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+a.filter(t=>saved[t.id]).length+'/'+a.length+' مكتمل';box.appendChild(h);let list=document.createElement('div');list.className='tasks';a.forEach(t=>{let row=document.createElement('div');row.className='task'+(saved[t.id]?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!saved[t.id];cb.onchange=()=>{saved[t.id]=cb.checked;localStorage.setItem(key,JSON.stringify(saved));render()};let lab=document.createElement('label');lab.textContent=t.subject+' — '+t.title;let tag=document.createElement('span');tag.className='tag';tag.textContent=t.type;row.append(cb,lab,tag);list.appendChild(row)});box.appendChild(list);root.appendChild(box)})}render();
+let sec=1500,timer=null,mode='focus';function show(){document.getElementById('clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}function pause(){clearInterval(timer);timer=null}function start(){if(timer)return;timer=setInterval(()=>{sec--;show();if(sec<=0){pause();mode=mode==='focus'?'break':'focus';sec=mode==='focus'?1500:300;document.getElementById('status').textContent=mode==='break'?'انتهت جلسة التركيز؛ خدي راحة.':'انتهت الراحة؛ ارجعي للمذاكرة.';show()}},1000)}function reset(){pause();mode='focus';sec=1500;show()}function rest(){pause();mode='break';sec=300;show();document.getElementById('status').textContent='راحة 5 دقائق.'}show();
+</script></html>
